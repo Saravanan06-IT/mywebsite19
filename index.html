@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronosNavigator | Full Experience</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === CORE STYLING === */
+        :root {
+            --primary-glow: #44aaff;
+            --alert-glow: #ff3366;
+            --warning-glow: #ffaa00;
+            --glass-bg: rgba(10, 15, 30, 0.4);
+            --glass-border: rgba(68, 170, 255, 0.2);
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #010205;
+            font-family: 'Rajdhani', sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* FIXED 3D BACKGROUND */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none; /* Allows scrolling over the canvas */
+        }
+
+        /* SCROLLABLE CONTENT WRAPPER */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        /* COMMON SECTION STYLES */
+        section {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-sizing: border-box;
+            padding: 2rem 4rem;
+        }
+
+        /* HEADER (Fixed at top) */
+        header {
+            position: fixed;
+            top: 2rem;
+            left: 4rem;
+            right: 4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            pointer-events: auto;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #8fa3b5;
+            text-decoration: none;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover, nav a.active {
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: rgba(68, 170, 255, 0.15);
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(68, 170, 255, 0.4);
+        }
+
+        /* === SECTION 1: HERO === */
+        #hero {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin: 0;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .hero-subtitle {
+            font-size: 1.4rem;
+            color: #a0a0b5;
+            margin: 20px 0 40px 0;
+            max-width: 600px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 20px;
+            pointer-events: auto;
+        }
+
+        .btn-glow {
+            background: linear-gradient(90deg, #d4af37, #ffdf73);
+            color: #111;
+            border: none;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 35px rgba(255, 223, 115, 0.8);
+            transform: translateY(-2px);
+        }
+
+        /* === SECTION 2: TEMPORAL DASHBOARD (Alerts) === */
+        #dashboard {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            padding: 1.5rem;
+        }
+
+        .side-panel {
+            width: 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            pointer-events: auto;
+        }
+
+        .alert-box {
+            padding: 1rem;
+            border-left: 4px solid var(--primary-glow);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .alert-box.critical {
+            border-left-color: var(--alert-glow);
+        }
+
+        .alert-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--primary-glow);
+            margin-bottom: 0.5rem;
+        }
+
+        .critical .alert-title { color: var(--alert-glow); }
+        .alert-data { font-size: 0.85rem; color: #b0c4de; }
+
+        .dashboard-center {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: auto;
+        }
+
+        /* === SECTION 3: CHRONOSCOPE TIMELINE === */
+        #chronoscope {
+            justify-content: space-between;
+            padding-top: 15vh;
+        }
+
+        .top-controls {
+            display: flex;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+
+        .search-bar {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 10px 20px;
+            color: white;
+            width: 300px;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+        }
+
+        .active-nodes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .node-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-align: left;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .node-btn:hover, .node-btn.active {
+            border-color: #d4af37;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .bottom-console {
+            align-self: center;
+            width: 60%;
+            pointer-events: auto;
+            margin-bottom: 5vh;
+        }
+
+        .timeline-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            height: 4px;
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #d4af37;
+            cursor: pointer;
+            box-shadow: 0 0 15px #d4af37;
+        }
+
+        .timeline-years {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-family: 'Orbitron', sans-serif;
+            color: #8fa3b5;
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            opacity: 0.5;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+            40% { transform: translateY(-20px) translateX(-50%); }
+            60% { transform: translateY(-10px) translateX(-50%); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- FIXED 3D BACKGROUND -->
+    <div id="canvas-container"></div>
+
+    <!-- GLOBAL HEADER -->
+    <header>
+        <div class="logo"><span style="color: var(--primary-glow);">&#11201;</span> ChronosNavigator.io</div>
+        <nav>
+            <a href="#hero" class="active">Home</a>
+            <a href="#dashboard">Temporal Map</a>
+            <a href="#chronoscope">Chronoscope</a>
+        </nav>
+        <button class="btn">[ CONNECT ]</button>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="content-wrapper">
+        
+        <!-- SECTION 1: HERO -->
+        <section id="hero">
+            <h1 class="hero-title gs-reveal">Surfing the<br>Waves of Causality</h1>
+            <p class="hero-subtitle gs-reveal">Why browse the present when the future has already happened? Access the Hypertime Protocol today.</p>
+            <div class="hero-actions gs-reveal">
+                <button class="btn">Explore Future Archives</button>
+                <button class="btn btn-glow">Launch Hypertime Protocol</button>
+            </div>
+            <div class="scroll-indicator">Scroll Down &#8595;</div>
+        </section>
+
+        <!-- SECTION 2: DASHBOARD & ALERTS -->
+        <section id="dashboard">
+            <div class="side-panel gs-left">
+                <div class="glass-panel">
+                    <div class="alert-box">
+                        <div class="alert-title">NEO-TOKYO SHIELD - 2142</div>
+                        <div class="alert-data">Quantum Anomaly Detected<br>Earth-Mars Colony Link Secured</div>
+                    </div>
+                    <div class="alert-box" style="margin-top: 15px;">
+                        <div class="alert-title" style="color: var(--warning-glow);">&#9888; WARNING: TEMPORAL FRACTURE</div>
+                        <div class="alert-data">Sector 7G Stability Compromised</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-center gs-up">
+                <button class="btn" style="border-color: #d4af37; color: #d4af37; font-weight: bold;">Launch Temporal Interface &rarr;</button>
+            </div>
+
+            <div class="side-panel gs-right">
+                <div class="glass-panel">
+                    <div class="alert-box critical">
+                        <div class="alert-title">&#9888; ALERT: CAUSALITY DRIFT</div>
+                        <div class="alert-data">High Risk Temporal Fracture.<br>Immediate Stabilization Required.</div>
+                    </div>
+                    <img src="https://via.placeholder.com/300x80/000/0088ff?text=Data+Stream+Graph" style="width: 100%; border-radius: 4px; margin-top: 15px; opacity: 0.7;" alt="graph">
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: CHRONOSCOPE / TIMELINE -->
+        <section id="chronoscope">
+            <div class="top-controls">
+                <div class="active-nodes gs-left">
+                    <span style="font-family: 'Orbitron'; font-size: 0.8rem; color: #8fa3b5;">ACTIVE NODES</span>
+                    <button class="node-btn active">2032 Quantum Sync</button>
+                    <button class="node-btn">2048 Fusion Peak</button>
+                </div>
+                <div class="gs-right">
+                    <input type="text" class="search-bar" placeholder="Search timelines, predictive nodes...">
+                </div>
+            </div>
+
+            <div class="bottom-console glass-panel gs-up">
+                <div class="timeline-container">
+                    <div style="font-family: 'Orbitron'; letter-spacing: 3px;">CHRONOS SLIDER</div>
+                    <input type="range" min="1920" max="2080" value="2024" id="timeSlider">
+                    <div class="timeline-years">
+                        <span>1920</span>
+                        <span id="currentYearDisplay" style="color: #d4af37; font-size: 1.2rem; font-weight: bold;">2024</span>
+                        <span>2080</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+    </div>
+
+    <!-- === LIBRARIES === -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    
+    <!-- GSAP for Scroll Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- === MAIN LOGIC === -->
+    <script>
+        // Register GSAP ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- 1. THREE.JS SETUP ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x010205, 0.03);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 8;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.toneMapping = THREE.ReinhardToneMapping;
+        container.appendChild(renderer.domElement);
+
+        // --- 2. POST-PROCESSING (NEON BLOOM) ---
+        const renderScene = new THREE.RenderPass(scene, camera);
+        const bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 2.0, 0.5, 0.1);
+        const composer = new THREE.EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        // --- 3. CONSTRUCT 3D TESSERACT ---
+        const hypercubeGroup = new THREE.Group();
+
+        const glowingBlueMaterial = new THREE.LineBasicMaterial({ color: 0x0088ff, transparent: true, opacity: 0.8 });
+        const glowingGoldMaterial = new THREE.LineBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.9 });
+        const glowingRedMaterial = new THREE.LineBasicMaterial({ color: 0xff1155, transparent: true, opacity: 0.5 });
+
+        const outerBoxGeo = new THREE.BoxGeometry(3, 3, 3);
+        const outerBox = new THREE.LineSegments(new THREE.EdgesGeometry(outerBoxGeo), glowingBlueMaterial);
+        
+        const innerGeo = new THREE.IcosahedronGeometry(1.5, 1);
+        const innerCore = new THREE.LineSegments(new THREE.EdgesGeometry(innerGeo), glowingGoldMaterial);
+
+        const ringGeo1 = new THREE.TorusGeometry(2.5, 0.02, 16, 100);
+        const ring1 = new THREE.LineSegments(new THREE.EdgesGeometry(ringGeo1), glowingRedMaterial);
+        ring1.rotation.x = Math.PI / 2;
+
+        hypercubeGroup.add(outerBox);
+        hypercubeGroup.add(innerCore);
+        hypercubeGroup.add(ring1);
+        scene.add(hypercubeGroup);
+
+        // --- 4. STARFIELD ---
+        const starsGeo = new THREE.BufferGeometry();
+        const posArray = new Float32Array(5000 * 3);
+        for(let i = 0; i < 5000 * 3; i++) { posArray[i] = (Math.random() - 0.5) * 50; }
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ size: 0.05, color: 0xffffff, transparent: true, opacity: 0.6 }));
+        scene.add(stars);
+
+        // --- 5. ANIMATION LOOP ---
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.001;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.001;
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Parallax
+            hypercubeGroup.rotation.y += 0.05 * ((mouseX * 2) - hypercubeGroup.rotation.y);
+            hypercubeGroup.rotation.x += 0.05 * ((mouseY * 2) - hypercubeGroup.rotation.x);
+
+            // Autonomous Rotation
+            outerBox.rotation.y += 0.002;
+            innerCore.rotation.x -= 0.005;
+            innerCore.rotation.z += 0.003;
+            ring1.rotation.y += 0.01;
+            ring1.rotation.z = Math.sin(time * 0.5) * 0.2;
+            stars.rotation.y -= 0.0002;
+
+            composer.render();
+        }
+        animate();
+
+        // --- 6. GSAP SCROLL ANIMATIONS ---
+        
+        // Hero Section Enters
+        gsap.from("#hero .gs-reveal", {
+            y: 50, opacity: 0, duration: 1, stagger: 0.2, ease: "power3.out", delay: 0.2
+        });
+
+        // Dashboard Section Animations (Triggers when scrolling to it)
+        gsap.from("#dashboard .gs-left", {
+            scrollTrigger: { trigger: "#dashboard", start: "top 70%" },
+            x: -100, opacity: 0, duration: 1, ease: "back.out(1.5)"
+        });
+        
+        gsap.from("#dashboard .gs-right", {
+            scrollTrigger: { trigger: "#dashboard", start: "top 70%" },
+            x: 100, opacity: 0, duration: 1, ease: "back.out(1.5)"
+        });
+
+        gsap.from("#dashboard .gs-up", {
+            scrollTrigger: { trigger: "#dashboard", start: "top 70%" },
+            y: 50, opacity: 0, duration: 1, ease: "power3.out"
+        });
+
+        // Chronoscope Section Animations
+        gsap.from("#chronoscope .gs-left", {
+            scrollTrigger: { trigger: "#chronoscope", start: "top 70%" },
+            x: -50, opacity: 0, duration: 1, ease: "power3.out"
+        });
+
+        gsap.from("#chronoscope .gs-right", {
+            scrollTrigger: { trigger: "#chronoscope", start: "top 70%" },
+            x: 50, opacity: 0, duration: 1, ease: "power3.out"
+        });
+
+        gsap.from("#chronoscope .gs-up", {
+            scrollTrigger: { trigger: "#chronoscope", start: "top 80%" },
+            y: 100, opacity: 0, duration: 1, ease: "back.out(1.2)"
+        });
+
+        // 3D Object Scroll Effects (Rotates and scales Tesseract as you scroll)
+        gsap.to(hypercubeGroup.scale, {
+            scrollTrigger: {
+                trigger: ".content-wrapper",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1
+            },
+            x: 1.5, y: 1.5, z: 1.5 // object gets bigger as you scroll down
+        });
+
+        // --- 7. SLIDER LOGIC ---
+        const slider = document.getElementById('timeSlider');
+        const yearDisplay = document.getElementById('currentYearDisplay');
+        slider.addEventListener('input', (e) => {
+            yearDisplay.innerText = e.target.value;
+            // Alters glow based on timeline
+            bloomPass.strength = 2.0 + (Math.abs(2024 - e.target.value) * 0.02);
+        });
+
+        // Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
